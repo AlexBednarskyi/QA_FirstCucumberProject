@@ -1,6 +1,6 @@
 Feature: Login
 
-  @navigate
+  @validData
   Scenario: Login with valid data
     Given User launches Chrome browser
     When User opens HomePage

@@ -1,32 +1,43 @@
 package com.ilcarro.stepDefinitions;
 
-import com.ilcarro.pages.HomePage;
 import io.cucumber.java.en.And;
 import io.cucumber.java.en.Given;
-import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
-
-import static com.ilcarro.pages.BasePage.driver;
+import io.github.bonigarcia.wdm.WebDriverManager;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.chrome.ChromeDriver;
 
 public class HomePageSteps {
 
+    private WebDriver driver;
+
     @Given("User launches Chrome browser")
-    public void user_launches_Chrome_browser(){
-        new HomePage(driver).launchBrowser();
+    public void user_launches_Chrome_browser() {
+        WebDriverManager.chromedriver().setup();
+        driver = new ChromeDriver();
+        driver.manage().window().maximize();
 
+        // отдаём драйвер другим степам
+        Hooks.driver = driver;
     }
+
     @When("User opens HomePage")
-    public void user_opens_HomePage(){
-        new HomePage(driver).openURL();
-
+    public void user_opens_HomePage() {
+        driver.get("https://ilcarro.web.app/search");
     }
-    @Then("User verify HomePage title is displayed")
-    public void user_verify_HomePage_title_is_displayed(){
-        new HomePage(driver).isHomePageTitleDisplayed();
 
-    }
     @And("User quites browser")
-    public void  user_quites_browser(){
-        new HomePage(driver).tearDown();
+    public void user_quites_browser() {
+        if (driver != null) {
+            driver.quit();
+        }
+    }
+
+    @Given("user is on home page")
+    public void user_is_on_home_page() {
+        if (driver == null) {
+            user_launches_Chrome_browser();
+        }
+        user_opens_HomePage();
     }
 }
